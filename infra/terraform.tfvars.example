@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars (gitignored) and edit.
+# The CIDRs are EXAMPLES: confirm they do not overlap any corporate or on-prem
+# range before the first apply. The PSA range cannot be resized once in use.
+
+project_id = "orders-migration-test"
+region     = "europe-west2"
+zone       = "europe-west2-a"
+
+network_name      = "orders-test-vpc"
+subnet_cidr       = "10.10.0.0/24"
+psa_address       = "10.20.0.0"
+psa_prefix_length = 20
+
+bastion_machine_type = "e2-micro"
+
+operator_members = [
+  "user:operator@example.com",
+  # "group:sre@example.com",
+]
