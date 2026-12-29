@@ -1,0 +1,932 @@
+[external] "$PYTHON" tools/run_sql_file.py sql/migrations/V001__regions_customers.sql
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+
+run_sql_file: schema map orders_app -> dmt_build
+[external] "$PYTHON" tools/run_sql_file.py sql/migrations/V002__load_regions_customers.sql
+SET
+BEGIN
+CREATE TABLE
+CREATE TABLE
+COPY 3
+COPY 4
+INSERT 0 3
+INSERT 0 4
+COMMIT
+
+run_sql_file: schema map orders_app -> dmt_build
+[external] "$PYTHON" tools/run_sql_file.py sql/migrations/V002__load_regions_customers.sql
+SET
+BEGIN
+CREATE TABLE
+CREATE TABLE
+COPY 3
+COPY 4
+INSERT 0 0
+INSERT 0 0
+COMMIT
+
+run_sql_file: schema map orders_app -> dmt_build
+{
+  "spec_name": "v002_load_regions_customers",
+  "status": "PASS",
+  "suites": [
+    {
+      "pattern": "schema_conformance",
+      "suite_id": "v002-schema",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.regions (object_type)",
+          "status": "PASS",
+          "message": "object type TABLE",
+          "expected": "TABLE",
+          "actual": "TABLE",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT ddl FROM `None.dmt_build`.INFORMATION_SCHEMA.TABLES\nWHERE table_name = 'regions'",
+              "output": "region_id: INT64\nregion_name: STRING",
+              "side": "target",
+              "engine": "postgres",
+              "label": "regions DDL",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.regions (primary_key)",
+          "status": "PASS",
+          "message": "primary key PRIMARY KEY (region_id) USING btree",
+          "expected": [
+            "region_id"
+          ],
+          "actual": [
+            "region_id"
+          ],
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT ddl FROM `None.dmt_build`.INFORMATION_SCHEMA.TABLES\nWHERE table_name = 'regions'",
+              "output": "region_id: INT64\nregion_name: STRING",
+              "side": "target",
+              "engine": "postgres",
+              "label": "regions DDL",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.regions.region_id",
+          "status": "PASS",
+          "message": "type INT64",
+          "expected": "INT64",
+          "actual": "INT64",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'regions' AND column_name = 'region_id'",
+              "output": "{\"data_type\": \"INT64\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "regions.region_id",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.regions.region_name",
+          "status": "PASS",
+          "message": "type STRING",
+          "expected": "STRING",
+          "actual": "STRING",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'regions' AND column_name = 'region_name'",
+              "output": "{\"data_type\": \"STRING\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "regions.region_name",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.regions (native)",
+          "status": "PASS",
+          "message": "native managed table (no Hive directives)",
+          "expected": null,
+          "actual": null,
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'regions' AND column_name = 'region_name'",
+              "output": "{\"data_type\": \"STRING\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "regions.region_name",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers (object_type)",
+          "status": "PASS",
+          "message": "object type TABLE",
+          "expected": "TABLE",
+          "actual": "TABLE",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT ddl FROM `None.dmt_build`.INFORMATION_SCHEMA.TABLES\nWHERE table_name = 'customers'",
+              "output": "customer_id: INT64\nregion_id: INT64\nfull_name: STRING\nemail: STRING\ncredit_limit: NUMERIC(12,2)\ncreated_at: TIMESTAMP",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers DDL",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers (primary_key)",
+          "status": "PASS",
+          "message": "primary key PRIMARY KEY (customer_id) USING btree",
+          "expected": [
+            "customer_id"
+          ],
+          "actual": [
+            "customer_id"
+          ],
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT ddl FROM `None.dmt_build`.INFORMATION_SCHEMA.TABLES\nWHERE table_name = 'customers'",
+              "output": "customer_id: INT64\nregion_id: INT64\nfull_name: STRING\nemail: STRING\ncredit_limit: NUMERIC(12,2)\ncreated_at: TIMESTAMP",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers DDL",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers (fk region_id\u2192regions)",
+          "status": "PASS",
+          "message": "FOREIGN KEY (region_id) REFERENCES regions (region_id) ON DELETE NO ACTION ON UPDATE NO ACTION",
+          "expected": {
+            "columns": [
+              "region_id"
+            ],
+            "references": {
+              "table": "regions",
+              "columns": [
+                "region_id"
+              ]
+            }
+          },
+          "actual": "FOREIGN KEY (region_id) REFERENCES regions (region_id) ON DELETE NO ACTION ON UPDATE NO ACTION",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT ddl FROM `None.dmt_build`.INFORMATION_SCHEMA.TABLES\nWHERE table_name = 'customers'",
+              "output": "customer_id: INT64\nregion_id: INT64\nfull_name: STRING\nemail: STRING\ncredit_limit: NUMERIC(12,2)\ncreated_at: TIMESTAMP",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers DDL",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers (exact_foreign_keys)",
+          "status": "PASS",
+          "message": "1 FK(s); undeclared: none",
+          "expected": [
+            "(('region_id',), 'regions', ('region_id',))"
+          ],
+          "actual": [
+            "FOREIGN KEY (region_id) REFERENCES regions (region_id) ON DELETE NO ACTION ON UPDATE NO ACTION"
+          ],
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT ddl FROM `None.dmt_build`.INFORMATION_SCHEMA.TABLES\nWHERE table_name = 'customers'",
+              "output": "customer_id: INT64\nregion_id: INT64\nfull_name: STRING\nemail: STRING\ncredit_limit: NUMERIC(12,2)\ncreated_at: TIMESTAMP",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers DDL",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers.customer_id",
+          "status": "PASS",
+          "message": "type INT64",
+          "expected": "INT64",
+          "actual": "INT64",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'customer_id'",
+              "output": "{\"data_type\": \"INT64\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.customer_id",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers.region_id",
+          "status": "PASS",
+          "message": "type INT64",
+          "expected": "INT64",
+          "actual": "INT64",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'region_id'",
+              "output": "{\"data_type\": \"INT64\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.region_id",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers.full_name",
+          "status": "PASS",
+          "message": "type STRING",
+          "expected": "STRING",
+          "actual": "STRING",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'full_name'",
+              "output": "{\"data_type\": \"STRING\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.full_name",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers.email",
+          "status": "PASS",
+          "message": "type STRING",
+          "expected": "STRING",
+          "actual": "STRING",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'email'",
+              "output": "{\"data_type\": \"STRING\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.email",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers.credit_limit",
+          "status": "PASS",
+          "message": "type NUMERIC(12,2)",
+          "expected": "NUMERIC",
+          "actual": "NUMERIC(12,2)",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'credit_limit'",
+              "output": "{\"data_type\": \"NUMERIC(12,2)\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.credit_limit",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers.created_at",
+          "status": "PASS",
+          "message": "type TIMESTAMP",
+          "expected": "TIMESTAMP",
+          "actual": "TIMESTAMP",
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'created_at'",
+              "output": "{\"data_type\": \"TIMESTAMP\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.created_at",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "schema_conformance",
+          "target": "dmt_build.customers (native)",
+          "status": "PASS",
+          "message": "native managed table (no Hive directives)",
+          "expected": null,
+          "actual": null,
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT data_type FROM `None.dmt_build`.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'customers' AND column_name = 'created_at'",
+              "output": "{\"data_type\": \"TIMESTAMP\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "customers.created_at",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 16,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    {
+      "pattern": "rowcount_parity",
+      "suite_id": "v002-rowcount",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "rowcount_parity",
+          "target": "dmt_build.regions",
+          "status": "PASS",
+          "message": "src=3 tgt=3 delta=0 (allowed 0); 3 rows compared",
+          "expected": 3,
+          "actual": 3,
+          "metrics": {
+            "source_count": 3,
+            "target_count": 3,
+            "delta": 0,
+            "allowed": 0.0,
+            "rows_compared": 3,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT COUNT(*) AS n FROM \"APP\".\"REGIONS\"",
+              "output": "{\"n\": 3}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "row count",
+              "row_count": 1,
+              "truncated": false
+            },
+            {
+              "query": "SELECT COUNT(*) AS n FROM \"dmt_build\".\"regions\"",
+              "output": "{\"n\": 3}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "row count",
+              "row_count": 1,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "rowcount_parity",
+          "target": "dmt_build.customers",
+          "status": "PASS",
+          "message": "src=4 tgt=4 delta=0 (allowed 0); 4 rows compared",
+          "expected": 4,
+          "actual": 4,
+          "metrics": {
+            "source_count": 4,
+            "target_count": 4,
+            "delta": 0,
+            "allowed": 0.0,
+            "rows_compared": 4,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT COUNT(*) AS n FROM \"APP\".\"CUSTOMERS\"",
+              "output": "{\"n\": 4}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "row count",
+              "row_count": 1,
+              "truncated": false
+            },
+            {
+              "query": "SELECT COUNT(*) AS n FROM \"dmt_build\".\"customers\"",
+              "output": "{\"n\": 4}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "row count",
+              "row_count": 1,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    {
+      "pattern": "fingerprint_parity",
+      "suite_id": "v002-fingerprint",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "fingerprint_parity",
+          "target": "dmt_build.regions",
+          "status": "PASS",
+          "message": "digest match (n=3); 3 rows compared",
+          "expected": "6686de41a355f36e2e52ceeccccf5686b873b77c75b6aad25bc27bcd4227bc49",
+          "actual": "6686de41a355f36e2e52ceeccccf5686b873b77c75b6aad25bc27bcd4227bc49",
+          "metrics": {
+            "source": {
+              "count": 3,
+              "sum": "01710b7f5c216067d2aaca9f87d2eeb31684648fa28b8a8956be6e232298d96b",
+              "xor": "3e92f08084bb8097b771d546b22d0dd9ebbbaa38ca5a9066aa4191ec656b5b8b",
+              "digest": "6686de41a355f36e2e52ceeccccf5686b873b77c75b6aad25bc27bcd4227bc49"
+            },
+            "target": {
+              "count": 3,
+              "sum": "01710b7f5c216067d2aaca9f87d2eeb31684648fa28b8a8956be6e232298d96b",
+              "xor": "3e92f08084bb8097b771d546b22d0dd9ebbbaa38ca5a9066aa4191ec656b5b8b",
+              "digest": "6686de41a355f36e2e52ceeccccf5686b873b77c75b6aad25bc27bcd4227bc49"
+            },
+            "rows_compared": 3,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT region_id, region_name FROM \"APP\".\"REGIONS\"",
+              "output": "{\"region_id\": 1, \"region_name\": \"North\"}\n{\"region_id\": 2, \"region_name\": \"South\"}\n{\"region_id\": 3, \"region_name\": \"S\\u00e3o Paulo\"}",
+              "side": "source",
+              "engine": "oracle",
+              "label": null,
+              "row_count": 3,
+              "truncated": false
+            },
+            {
+              "query": "SELECT region_id, region_name FROM \"dmt_build\".\"regions\"",
+              "output": "{\"region_id\": 1, \"region_name\": \"North\"}\n{\"region_id\": 2, \"region_name\": \"South\"}\n{\"region_id\": 3, \"region_name\": \"S\\u00e3o Paulo\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": null,
+              "row_count": 3,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "fingerprint_parity",
+          "target": "dmt_build.customers",
+          "status": "PASS",
+          "message": "digest match (n=4); 4 rows compared",
+          "expected": "406e23ad53f3f299af64ce81f221fdb85ed141ae13a5186b91ed964f9a5a9ba0",
+          "actual": "406e23ad53f3f299af64ce81f221fdb85ed141ae13a5186b91ed964f9a5a9ba0",
+          "metrics": {
+            "source": {
+              "count": 4,
+              "sum": "9463921baac9a225cd4dc4db4061d7efbbd33feadcf6386dacc1f3380c2283ed",
+              "xor": "87188cccb049fe32e9f8c4a147a6f9ffc403421a820d5b8dff923f6a7ce54813",
+              "digest": "406e23ad53f3f299af64ce81f221fdb85ed141ae13a5186b91ed964f9a5a9ba0"
+            },
+            "target": {
+              "count": 4,
+              "sum": "9463921baac9a225cd4dc4db4061d7efbbd33feadcf6386dacc1f3380c2283ed",
+              "xor": "87188cccb049fe32e9f8c4a147a6f9ffc403421a820d5b8dff923f6a7ce54813",
+              "digest": "406e23ad53f3f299af64ce81f221fdb85ed141ae13a5186b91ed964f9a5a9ba0"
+            },
+            "rows_compared": 4,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT customer_id, region_id, full_name, email, credit_limit, created_at FROM \"APP\".\"CUSTOMERS\"",
+              "output": "{\"customer_id\": 101, \"region_id\": 1, \"full_name\": \"Test Customer A\", \"email\": \"a@example.com\", \"credit_limit\": 1000.0, \"created_at\": \"2024-01-31 23:59:59\"}\n{\"customer_id\": 102, \"region_id\": 2, \"full_name\": \"Test Customer B\", \"email\": null, \"credit_limit\": 250.5, \"created_at\": \"2024-02-29 00:00:00\"}\n{\"customer_id\": 103, \"region_id\": 3, \"full_name\": \"Test Customer \\u00c7\", \"email\": null, \"credit_limit\": 0.0, \"created_at\": \"2025-06-15 12:30:00\"}\n{\"customer_id\": 104, \"region_id\": 1, \"full_name\": \"Test Customer D\", \"email\": \"d@example.com\", \"credit_limit\": 9999999999.99, \"created_at\": \"1999-12-31 08:00:00\"}",
+              "side": "source",
+              "engine": "oracle",
+              "label": null,
+              "row_count": 4,
+              "truncated": false
+            },
+            {
+              "query": "SELECT customer_id, region_id, full_name, email, credit_limit, created_at FROM \"dmt_build\".\"customers\"",
+              "output": "{\"customer_id\": 101, \"region_id\": 1, \"full_name\": \"Test Customer A\", \"email\": \"a@example.com\", \"credit_limit\": \"1000.00\", \"created_at\": \"2024-01-31 23:59:59\"}\n{\"customer_id\": 102, \"region_id\": 2, \"full_name\": \"Test Customer B\", \"email\": null, \"credit_limit\": \"250.50\", \"created_at\": \"2024-02-29 00:00:00\"}\n{\"customer_id\": 103, \"region_id\": 3, \"full_name\": \"Test Customer \\u00c7\", \"email\": null, \"credit_limit\": \"0.00\", \"created_at\": \"2025-06-15 12:30:00\"}\n{\"customer_id\": 104, \"region_id\": 1, \"full_name\": \"Test Customer D\", \"email\": \"d@example.com\", \"credit_limit\": \"9999999999.99\", \"created_at\": \"1999-12-31 08:00:00\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": null,
+              "row_count": 4,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    {
+      "pattern": "aggregate_parity",
+      "suite_id": "v002-aggregates",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "aggregate_parity",
+          "target": "dmt_build.customers.credit_limit:sum",
+          "status": "PASS",
+          "message": "sum(credit_limit) src=10000001250.49 tgt=10000001250.49 \u0394=0.00 (allowed 0.0)",
+          "expected": null,
+          "actual": null,
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT SUM(credit_limit) AS a0, COUNT(email) AS a1 FROM \"APP\".\"CUSTOMERS\"",
+              "output": "{\"a0\": 10000001250.49, \"a1\": 2}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "aggregates",
+              "row_count": 1,
+              "truncated": false
+            },
+            {
+              "query": "SELECT SUM(credit_limit) AS a0, COUNT(email) AS a1 FROM \"dmt_build\".\"customers\"",
+              "output": "{\"a0\": \"10000001250.49\", \"a1\": 2}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "aggregates",
+              "row_count": 1,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "aggregate_parity",
+          "target": "dmt_build.customers.email:count",
+          "status": "PASS",
+          "message": "count(email) src=2 tgt=2 \u0394=0 (allowed 0.0)",
+          "expected": null,
+          "actual": null,
+          "metrics": {},
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT SUM(credit_limit) AS a0, COUNT(email) AS a1 FROM \"APP\".\"CUSTOMERS\"",
+              "output": "{\"a0\": 10000001250.49, \"a1\": 2}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "aggregates",
+              "row_count": 1,
+              "truncated": false
+            },
+            {
+              "query": "SELECT SUM(credit_limit) AS a0, COUNT(email) AS a1 FROM \"dmt_build\".\"customers\"",
+              "output": "{\"a0\": \"10000001250.49\", \"a1\": 2}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "aggregates",
+              "row_count": 1,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    {
+      "pattern": "query_parity",
+      "suite_id": "v002-reconciliation",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "query_parity",
+          "target": "v002_paired_reconciliation",
+          "status": "PASS",
+          "message": "rowset match (n=20); 20 rows compared",
+          "expected": "c84f5f0cfdab8befd1c20975fdfd3454da1f2a583b3288169753789d458c7e44",
+          "actual": "c84f5f0cfdab8befd1c20975fdfd3454da1f2a583b3288169753789d458c7e44",
+          "metrics": {
+            "rows_compared": 20,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "-- V002 reconciliation \u2014 Oracle side (story: Load regions and customers).\n--\n-- Paired with sql/validation/V002_regions_customers_pg.sql. Both files return the same\n-- (check_name, value) rows, both columns text. Pass = every row identical as text, zero tolerance\n-- (MVS query_parity, rowset mode, in validation/V002_load_regions_customers.mvs.yaml).\n--\n-- Table names are UNQUALIFIED: they resolve to the connecting user's schema (APP).\n-- No AS OF SCN literal is hardcoded: the harness re-seeds APP from data/03_seed.sql on every run,\n-- so any fixed SCN would be stale. Run it AS OF the extract SCN by hand by adding\n-- `AS OF SCN <scn>` after each table name (the SCN of the committed V002 data block is in the\n-- header of sql/migrations/V002__load_regions_customers.sql). The seeded data is static, so a\n-- live read gives the same result.\n-- Use a UTF-8 client (NLS_LANG=AMERICAN_AMERICA.AL32UTF8, or python-oracledb which is always\n-- UTF-8) on the AL32UTF8 database, or the hex checks can differ while the data is correct.\n-- No trailing ';' (Oracle rejects it when the statement is sent through a driver).\n--\n-- Canonical row string: DDL column order, '|'-delimited, NULL -> \\N (Oracle's || treats NULL as\n-- '', so every nullable operand is wrapped in NVL), NUMBER(12,2) at scale 2, DATE as\n-- YYYY-MM-DD HH24:MI:SS, text as AL32UTF8 bytes, MD5 as lower-case hex.\nSELECT check_name, value\nFROM (\n          SELECT CAST('regions_count' AS VARCHAR2(64)) AS check_name,\n                 CAST(TO_CHAR(COUNT(*)) AS VARCHAR2(4000)) AS value FROM regions\nUNION ALL SELECT 'customers_count', TO_CHAR(COUNT(*)) FROM customers\nUNION ALL SELECT 'regions_pk_set',\n                 LISTAGG(TO_CHAR(region_id), ',') WITHIN GROUP (ORDER BY region_id) FROM regions\nUNION ALL SELECT 'customers_pk_set',\n                 LISTAGG(TO_CHAR(customer_id), ',') WITHIN GROUP (ORDER BY customer_id) FROM customers\nUNION ALL SELECT 'sum_credit_limit',\n                 TO_CHAR(SUM(credit_limit), 'FM999999999990.00') FROM customers\nUNION ALL SELECT 'email_102_is_null',\n                 CASE WHEN COUNT(*) = 1 AND COUNT(email) = 0 THEN 'true' ELSE 'false' END\n            FROM customers WHERE customer_id = 102\nUNION ALL SELECT 'email_103_is_null',\n                 CASE WHEN COUNT(*) = 1 AND COUNT(email) = 0 THEN 'true' ELSE 'false' END\n            FROM customers WHERE customer_id = 103\nUNION ALL SELECT 'region_3_name_hex',\n                 LOWER(RAWTOHEX(UTL_RAW.CAST_TO_RAW(region_name))) FROM regions WHERE region_id = 3\nUNION ALL SELECT 'customer_103_name_hex',\n                 LOWER(RAWTOHEX(UTL_RAW.CAST_TO_RAW(full_name))) FROM customers WHERE customer_id = 103\nUNION ALL SELECT 'created_at_' || TO_CHAR(customer_id),\n                 TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') FROM customers\nUNION ALL SELECT 'row_md5_regions_' || TO_CHAR(region_id),\n                 LOWER(STANDARD_HASH(TO_CHAR(region_id)\n                     || '|' || NVL(region_name, '\\N'), 'MD5'))\n            FROM regions\nUNION ALL SELECT 'row_md5_customers_' || TO_CHAR(customer_id),\n                 LOWER(STANDARD_HASH(TO_CHAR(customer_id)\n                     || '|' || NVL(TO_CHAR(region_id), '\\N')\n                     || '|' || NVL(full_name, '\\N')\n                     || '|' || NVL(email, '\\N')\n                     || '|' || NVL(TO_CHAR(credit_limit, 'FM9999999999990.00'), '\\N')\n                     || '|' || NVL(TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS'), '\\N'), 'MD5'))\n            FROM customers\n) checks\nORDER BY check_name\n",
+              "output": "{\"check_name\": \"created_at_101\", \"value\": \"2024-01-31 23:59:59\"}\n{\"check_name\": \"created_at_102\", \"value\": \"2024-02-29 00:00:00\"}\n{\"check_name\": \"created_at_103\", \"value\": \"2025-06-15 12:30:00\"}\n{\"check_name\": \"created_at_104\", \"value\": \"1999-12-31 08:00:00\"}\n{\"check_name\": \"customer_103_name_hex\", \"value\": \"5465737420437573746f6d657220c387\"}\n{\"check_name\": \"customers_count\", \"value\": \"4\"}\n{\"check_name\": \"customers_pk_set\", \"value\": \"101,102,103,104\"}\n{\"check_name\": \"email_102_is_null\", \"value\": \"true\"}\n{\"check_name\": \"email_103_is_null\", \"value\": \"true\"}\n{\"check_name\": \"region_3_name_hex\", \"value\": \"53c3a36f205061756c6f\"}\n{\"check_name\": \"regions_count\", \"value\": \"3\"}\n{\"check_name\": \"regions_pk_set\", \"value\": \"1,2,3\"}\n{\"check_name\": \"row_md5_customers_101\", \"value\": \"107eb762fe709e62f8ae6d35ec34efa6\"}\n{\"check_name\": \"row_md5_customers_102\", \"value\": \"4e184733b847153476e2801e51eee680\"}\n{\"check_name\": \"row_md5_customers_103\", \"value\": \"b6c62747c8ffe108250131c2f352dc83\"}\n{\"check_name\": \"row_md5_customers_104\", \"value\": \"854dd24ed21f9f681c9903cfaa5e35b2\"}\n{\"check_name\": \"row_md5_regions_1\", \"value\": \"100c623b5e1bc7428788b14ff4f0239b\"}\n{\"check_name\": \"row_md5_regions_2\", \"value\": \"a10eaf122b097c2392aad74978b81533\"}\n{\"check_name\": \"row_md5_regions_3\", \"value\": \"5c0d913a4316d2dbfffaf6e571fdaf61\"}\n{\"check_name\": \"sum_credit_limit\", \"value\": \"10000001250.49\"}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "v002_paired_reconciliation",
+              "row_count": 20,
+              "truncated": false
+            },
+            {
+              "query": "-- V002 reconciliation \u2014 PostgreSQL side (story: Load regions and customers).\n--\n-- Paired with sql/validation/oracle/V002_regions_customers_ora.sql. Both files return the same\n-- (check_name, value) rows, both columns text. Pass = every row identical as text, zero tolerance\n-- (MVS query_parity, rowset mode, in validation/V002_load_regions_customers.mvs.yaml).\n--\n-- Tables are qualified with the placeholder $BUILD_DATASET (written with braces and a\n-- ':-orders_app' default below). The MVS harness env-expands it to its scratch schema; hand-written\n-- spec SQL is NOT run under the build search_path, so the placeholder is what points the query at\n-- the built tables. For a manual run against the real target, replace the placeholder with\n-- orders_app first, e.g.  sed -E 's/\\$\\{BUILD_DATASET[^}]*\\}/orders_app/g' <this file>\n--\n-- Canonical row string (TRD \"Historical Data Transfer & Reconciliation\"): DDL column order,\n-- '|'-delimited, NULL -> \\N, numbers at declared scale, timestamp(0) as YYYY-MM-DD HH24:MI:SS,\n-- text as UTF-8 bytes, md5 as lower-case hex.\n--\n-- Expected values: regions_count 3, customers_count 4, regions_pk_set 1,2,3,\n-- customers_pk_set 101,102,103,104, sum_credit_limit 10000001250.49, email_102/103_is_null true,\n-- region_3_name_hex 53c3a36f205061756c6f, customer_103_name_hex 5465737420437573746f6d657220c387.\nSELECT check_name, value\nFROM (\n          SELECT 'regions_count'::text AS check_name, count(*)::text AS value FROM dmt_build.regions\nUNION ALL SELECT 'customers_count', count(*)::text FROM dmt_build.customers\nUNION ALL SELECT 'regions_pk_set',\n                 string_agg(region_id::text, ',' ORDER BY region_id) FROM dmt_build.regions\nUNION ALL SELECT 'customers_pk_set',\n                 string_agg(customer_id::text, ',' ORDER BY customer_id) FROM dmt_build.customers\nUNION ALL SELECT 'sum_credit_limit',\n                 to_char(sum(credit_limit), 'FM999999999990.00') FROM dmt_build.customers\nUNION ALL SELECT 'email_102_is_null',\n                 CASE WHEN count(*) = 1 AND bool_and(email IS NULL) THEN 'true' ELSE 'false' END\n            FROM dmt_build.customers WHERE customer_id = 102\nUNION ALL SELECT 'email_103_is_null',\n                 CASE WHEN count(*) = 1 AND bool_and(email IS NULL) THEN 'true' ELSE 'false' END\n            FROM dmt_build.customers WHERE customer_id = 103\nUNION ALL SELECT 'region_3_name_hex',\n                 encode(convert_to(region_name, 'UTF8'), 'hex') FROM dmt_build.regions WHERE region_id = 3\nUNION ALL SELECT 'customer_103_name_hex',\n                 encode(convert_to(full_name, 'UTF8'), 'hex') FROM dmt_build.customers WHERE customer_id = 103\nUNION ALL SELECT 'created_at_' || customer_id::text,\n                 to_char(created_at, 'YYYY-MM-DD HH24:MI:SS') FROM dmt_build.customers\nUNION ALL SELECT 'row_md5_regions_' || region_id::text,\n                 md5(region_id::text\n                     || '|' || coalesce(region_name, '\\N'))\n            FROM dmt_build.regions\nUNION ALL SELECT 'row_md5_customers_' || customer_id::text,\n                 md5(customer_id::text\n                     || '|' || coalesce(region_id::text, '\\N')\n                     || '|' || coalesce(full_name, '\\N')\n                     || '|' || coalesce(email, '\\N')\n                     || '|' || coalesce(to_char(credit_limit, 'FM9999999999990.00'), '\\N')\n                     || '|' || coalesce(to_char(created_at, 'YYYY-MM-DD HH24:MI:SS'), '\\N'))\n            FROM dmt_build.customers\n) checks\nORDER BY check_name COLLATE \"C\"\n",
+              "output": "{\"check_name\": \"created_at_101\", \"value\": \"2024-01-31 23:59:59\"}\n{\"check_name\": \"created_at_102\", \"value\": \"2024-02-29 00:00:00\"}\n{\"check_name\": \"created_at_103\", \"value\": \"2025-06-15 12:30:00\"}\n{\"check_name\": \"created_at_104\", \"value\": \"1999-12-31 08:00:00\"}\n{\"check_name\": \"customer_103_name_hex\", \"value\": \"5465737420437573746f6d657220c387\"}\n{\"check_name\": \"customers_count\", \"value\": \"4\"}\n{\"check_name\": \"customers_pk_set\", \"value\": \"101,102,103,104\"}\n{\"check_name\": \"email_102_is_null\", \"value\": \"true\"}\n{\"check_name\": \"email_103_is_null\", \"value\": \"true\"}\n{\"check_name\": \"region_3_name_hex\", \"value\": \"53c3a36f205061756c6f\"}\n{\"check_name\": \"regions_count\", \"value\": \"3\"}\n{\"check_name\": \"regions_pk_set\", \"value\": \"1,2,3\"}\n{\"check_name\": \"row_md5_customers_101\", \"value\": \"107eb762fe709e62f8ae6d35ec34efa6\"}\n{\"check_name\": \"row_md5_customers_102\", \"value\": \"4e184733b847153476e2801e51eee680\"}\n{\"check_name\": \"row_md5_customers_103\", \"value\": \"b6c62747c8ffe108250131c2f352dc83\"}\n{\"check_name\": \"row_md5_customers_104\", \"value\": \"854dd24ed21f9f681c9903cfaa5e35b2\"}\n{\"check_name\": \"row_md5_regions_1\", \"value\": \"100c623b5e1bc7428788b14ff4f0239b\"}\n{\"check_name\": \"row_md5_regions_2\", \"value\": \"a10eaf122b097c2392aad74978b81533\"}\n{\"check_name\": \"row_md5_regions_3\", \"value\": \"5c0d913a4316d2dbfffaf6e571fdaf61\"}\n{\"check_name\": \"sum_credit_limit\", \"value\": \"10000001250.49\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "v002_paired_reconciliation",
+              "row_count": 20,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "query_parity",
+          "target": "v002_email_null_count",
+          "status": "PASS",
+          "message": "rowset match (n=1); 1 rows compared",
+          "expected": "256285b8e98a94781300a1d1d47d65ffb4d4ad01cacc8c702dfc13677232ad8d",
+          "actual": "256285b8e98a94781300a1d1d47d65ffb4d4ad01cacc8c702dfc13677232ad8d",
+          "metrics": {
+            "rows_compared": 1,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT TO_CHAR(COUNT(*)) AS n FROM customers WHERE email IS NULL",
+              "output": "{\"n\": \"2\"}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "v002_email_null_count",
+              "row_count": 1,
+              "truncated": false
+            },
+            {
+              "query": "SELECT count(*)::text AS n FROM dmt_build.customers WHERE email IS NULL",
+              "output": "{\"n\": \"2\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "v002_email_null_count",
+              "row_count": 1,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    {
+      "pattern": "query_parity",
+      "suite_id": "v002-rerun-no-rewrite",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "query_parity",
+          "target": "v002_single_load_transaction",
+          "status": "PASS",
+          "message": "rowset match (n=1); 1 rows compared",
+          "expected": "7fe1031161d2af165e2367ad99978f5f2a9e626f756956960fbbc28b42dc58e9",
+          "actual": "7fe1031161d2af165e2367ad99978f5f2a9e626f756956960fbbc28b42dc58e9",
+          "metrics": {
+            "rows_compared": 1,
+            "zero_coverage": false
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "SELECT '1' AS n FROM dual",
+              "output": "{\"n\": \"1\"}",
+              "side": "source",
+              "engine": "oracle",
+              "label": "v002_single_load_transaction",
+              "row_count": 1,
+              "truncated": false
+            },
+            {
+              "query": "SELECT count(DISTINCT xmin::text)::text AS n FROM (SELECT xmin FROM dmt_build.regions\n      UNION ALL SELECT xmin FROM dmt_build.customers) t",
+              "output": "{\"n\": \"1\"}",
+              "side": "target",
+              "engine": "postgres",
+              "label": "v002_single_load_transaction",
+              "row_count": 1,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    },
+    {
+      "pattern": "column_coverage",
+      "suite_id": "column_coverage",
+      "status": "PASS",
+      "checks": [
+        {
+          "pattern": "column_coverage",
+          "target": "APP.customers",
+          "status": "PASS",
+          "message": "all 6 source columns present + value-validated (0 waived)",
+          "expected": null,
+          "actual": null,
+          "metrics": {
+            "anchor": "source",
+            "expected": [
+              "created_at",
+              "credit_limit",
+              "customer_id",
+              "email",
+              "full_name",
+              "region_id"
+            ],
+            "validated": [
+              "created_at",
+              "credit_limit",
+              "customer_id",
+              "email",
+              "full_name",
+              "region_id"
+            ],
+            "waived": [],
+            "missing_in_dest": [],
+            "extra_in_dest": []
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "-- column coverage for APP.customers",
+              "output": "anchor: live source introspection of APP.customers\ncolumn                       in-dest  value  status\ncreated_at                      \u2713      \u2713   covered\ncredit_limit                    \u2713      \u2713   covered\ncustomer_id                     \u2713      \u2713   covered\nemail                           \u2713      \u2713   covered\nfull_name                       \u2713      \u2713   covered\nregion_id                       \u2713      \u2713   covered",
+              "side": "source",
+              "engine": "oracle",
+              "label": "APP.customers coverage",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        },
+        {
+          "pattern": "column_coverage",
+          "target": "APP.regions",
+          "status": "PASS",
+          "message": "all 2 source columns present + value-validated (0 waived)",
+          "expected": null,
+          "actual": null,
+          "metrics": {
+            "anchor": "source",
+            "expected": [
+              "region_id",
+              "region_name"
+            ],
+            "validated": [
+              "region_id",
+              "region_name"
+            ],
+            "waived": [],
+            "missing_in_dest": [],
+            "extra_in_dest": []
+          },
+          "measurement": false,
+          "story_id": null,
+          "criteria_index": null,
+          "evidence": [
+            {
+              "query": "-- column coverage for APP.regions",
+              "output": "anchor: live source introspection of APP.regions\ncolumn                       in-dest  value  status\nregion_id                       \u2713      \u2713   covered\nregion_name                     \u2713      \u2713   covered",
+              "side": "source",
+              "engine": "oracle",
+              "label": "APP.regions coverage",
+              "row_count": null,
+              "truncated": false
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "PASS": 2,
+        "FAIL": 0,
+        "ERROR": 0
+      }
+    }
+  ]
+}[PASS] v002_load_regions_customers: 27 checks across 7 suites
+

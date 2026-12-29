@@ -1,0 +1,135 @@
+# V002 — Load REGIONS and CUSTOMERS (Oracle APP -> PostgreSQL orders_app).
+#
+# Build-and-verify: the harness seeds the Oracle sandbox from the legacy DDL + seed
+# (source_setup), then runs V001 -> V002 -> V002 (again) on a clean scratch PG schema
+# through tools/run_sql_file.py (psql-compatible: equivalent to
+# `psql -v ON_ERROR_STOP=1 -f <file>`; the runner maps orders_app -> $BUILD_DATASET).
+#
+# Acceptance criteria -> suites:
+#   AC1 row counts / all rows       : v002-rowcount, v002-fingerprint, v002-reconciliation
+#   AC2 SUM(credit_limit) to cent   : v002-aggregates, v002-reconciliation (sum_credit_limit)
+#   AC3 103 email NULL, accents     : v002-aggregates (email NULL count), v002-fingerprint,
+#                                     v002-reconciliation (email_10x_is_null, *_name_hex)
+#   AC4 created_at to the second    : v002-fingerprint, v002-reconciliation (created_at_10x)
+#   AC5 second run, same rows, no
+#       error                       : migration step 3 (second V002, exit 0 under
+#                                     ON_ERROR_STOP semantics) + all parity suites judged
+#                                     AFTER it + v002-rerun-no-rewrite (single xmin)
+name: v002_load_regions_customers
+
+connections:
+  source: { engine: oracle }
+  target: { engine: postgres }
+
+source_setup:
+  ddl:
+    - /workspace/source/story-run-throwaway/schema/01_tables.sql
+    - /workspace/source/story-run-throwaway/data/03_seed.sql
+
+migration:
+  source_map:
+    - { source: APP.REGIONS,   target: regions }
+    - { source: APP.CUSTOMERS, target: customers }
+  steps:
+    - kind: external
+      target: regions_customers_ddl
+      command: '"$PYTHON" tools/run_sql_file.py sql/migrations/V001__regions_customers.sql'
+    - kind: external
+      target: regions_customers_load_run1
+      command: '"$PYTHON" tools/run_sql_file.py sql/migrations/V002__load_regions_customers.sql'
+    # AC5: the same load a second time must exit 0 and change nothing.
+    - kind: external
+      target: regions_customers_load_run2
+      command: '"$PYTHON" tools/run_sql_file.py sql/migrations/V002__load_regions_customers.sql'
+
+# Hand-written target SQL is NOT run under the build search_path, so it names the scratch
+# schema through ${BUILD_DATASET} (env-expanded by the harness). Oracle SQL resolves APP.
+suites:
+  - pattern: schema_conformance
+    id: v002-schema
+    target_dataset: "${BUILD_DATASET}"
+    tables:
+      - table: regions
+        expect_object_type: TABLE
+        primary_key: [region_id]
+        columns:
+          - { name: region_id,   type: INT64,  nullable: false }
+          - { name: region_name, type: STRING, nullable: false }
+      - table: customers
+        expect_object_type: TABLE
+        primary_key: [customer_id]
+        foreign_keys:
+          - columns: [region_id]
+            references: { table: regions, columns: [region_id] }
+        expect_exact_foreign_keys: true
+        columns:
+          - { name: customer_id,  type: INT64,     nullable: false }
+          - { name: region_id,    type: INT64,     nullable: false }
+          - { name: full_name,    type: STRING,    nullable: false }
+          - { name: email,        type: STRING,    nullable: true }
+          - { name: credit_limit, type: NUMERIC,   scale: 2, nullable: false }
+          - { name: created_at,   type: TIMESTAMP, nullable: false }
+
+  - pattern: rowcount_parity
+    id: v002-rowcount
+    source_database: "${ORACLE_SCHEMA:-APP}"
+    target_dataset: "${BUILD_DATASET}"
+    tables:
+      - { source: regions,   target: regions,   tolerance: "0" }
+      - { source: customers, target: customers, tolerance: "0" }
+
+  - pattern: fingerprint_parity
+    id: v002-fingerprint
+    source_database: "${ORACLE_SCHEMA:-APP}"
+    target_dataset: "${BUILD_DATASET}"
+    tables:
+      - source: regions
+        target: regions
+        key: region_id
+        columns: [region_id, region_name]
+      - source: customers
+        target: customers
+        key: customer_id
+        columns: [customer_id, region_id, full_name, email, credit_limit, created_at]
+
+  - pattern: aggregate_parity
+    id: v002-aggregates
+    source_database: "${ORACLE_SCHEMA:-APP}"
+    target_dataset: "${BUILD_DATASET}"
+    tables:
+      - source: customers
+        target: customers
+        aggregates:
+          - { column: credit_limit, fn: sum, tolerance: "0" }
+          # COUNT(email) = non-NULL emails; with the row count this pins the NULL count (2).
+          - { column: email, fn: count, tolerance: "0" }
+
+  - pattern: query_parity
+    id: v002-reconciliation
+    queries:
+      # The locked paired reconciliation: 20 (check_name, value) text rows, zero tolerance.
+      - id: v002_paired_reconciliation
+        mode: rowset
+        source_sql_path: sql/validation/oracle/V002_regions_customers_ora.sql
+        target_sql_path: sql/validation/V002_regions_customers_pg.sql
+      # NULL emails counted explicitly on both sides (customers 102 and 103).
+      - id: v002_email_null_count
+        mode: rowset
+        source_sql: "SELECT TO_CHAR(COUNT(*)) AS n FROM customers WHERE email IS NULL"
+        target_sql: "SELECT count(*)::text AS n FROM ${BUILD_DATASET}.customers WHERE email IS NULL"
+
+  - pattern: query_parity
+    id: v002-rerun-no-rewrite
+    queries:
+      # AC5: every regions/customers row still carries the xmin of the FIRST V002
+      # transaction, i.e. the second run rewrote no row (upsert WHERE IS DISTINCT FROM).
+      - id: v002_single_load_transaction
+        mode: rowset
+        source_sql: "SELECT '1' AS n FROM dual"
+        target_sql: >-
+          SELECT count(DISTINCT xmin::text)::text AS n
+          FROM (SELECT xmin FROM ${BUILD_DATASET}.regions
+                UNION ALL SELECT xmin FROM ${BUILD_DATASET}.customers) t
+
+column_coverage:
+  enforce: true
