@@ -4,3 +4,4 @@ infra/*.tfstate*
 infra/terraform.tfvars
 infra/.terraform.lock.hcl
 *.tfplan
+infra/evidence/
