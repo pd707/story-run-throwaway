@@ -1,0 +1,239 @@
+# Migration Validation Spec — story "Create the orders and order items tables" (V002).
+#
+# Build-and-verify: the harness resets a clean scratch schema (${BUILD_DATASET}) on the
+# PostgreSQL target and runs ONE external step that applies, each in its own transaction:
+#   1. sql/migrations/V001__regions_customers.sql      (unchanged)
+#   2. sql/migrations/V002__orders_order_items.sql     (the deliverable)
+#   3. sql/validation/V002_orders_order_items_checks.sql (AC4 rejection tests, rolled back)
+# The runner (scripts/apply_migrations.py) rewrites the hard-coded `orders_app` schema to the
+# scratch schema; the migration files are never edited. A non-zero exit aborts the build.
+#
+#   AC1 clean apply      -> migration_build (external step exit code 0, steps 1+2)
+#   AC2 column parity    -> query_parity ac2_* (exact: ordinal, PG type incl. length/precision,
+#                           nullability, default; anchored to the live Oracle catalog) +
+#                           schema_conformance column entries (type/nullable/default)
+#   AC3 constraints/index-> query_parity ac3_* (names, kinds, ordered columns, referenced table,
+#                           anchored to Oracle ALL_CONSTRAINTS/ALL_INDEXES) + schema_conformance
+#                           primary_key / foreign_keys / check_constraints / indexes (exact)
+#   AC4 refusals         -> migration_build (external step exit code 0, step 3: SQLSTATE 23514
+#                           for status 'X', 23503 for an orphan item, positive control first)
+#   V001 unchanged       -> schema_conformance regions/customers entries (catalog shape) +
+#                           `git diff --exit-code 3fdedd5 -- sql/migrations/V001__regions_customers.sql`
+name: V002_orders_order_items
+connections:
+  source: { engine: oracle }
+  target: { engine: postgres }
+
+# Stand up the legacy Oracle tables from their real DDL so the type-map and catalog parity
+# checks read live Oracle metadata (torn down after the run).
+source_setup:
+  ddl:
+    - /workspace/source/story-run-throwaway/schema/01_tables.sql
+
+migration:
+  source_map:
+    - { source: "${ORACLE_SCHEMA}.ORDERS", target: orders }
+    - { source: "${ORACLE_SCHEMA}.ORDER_ITEMS", target: order_items }
+  steps:
+    - kind: external
+      command: '"$PYTHON" scripts/apply_migrations.py sql/validation/V002_orders_order_items_checks.sql'
+      timeout: 300
+
+suites:
+  # ---------------------------------------------------------------------------------------
+  # AC2/AC3 + V001 shape: declared target design, with the Oracle type-map cross-check.
+  # ---------------------------------------------------------------------------------------
+  - pattern: schema_conformance
+    id: ac2_ac3_schema
+    target_dataset: "${BUILD_DATASET}"
+    source_database: "${ORACLE_SCHEMA}"
+    expect_table_count: 4
+    tables:
+      - table: orders
+        source_table: orders
+        expect_object_type: TABLE
+        primary_key: [order_id]
+        foreign_keys:
+          - columns: [customer_id]
+            references: { table: customers, columns: [customer_id] }
+            on_delete: NO ACTION
+            on_update: NO ACTION
+        expect_exact_foreign_keys: true
+        # Oracle CK_ORDERS_STATUS is `STATUS IN ('N', 'S', 'C')`. PostgreSQL stores an IN list as
+        # `= ANY (ARRAY[...])`, and the harness normalizer does not rewrite IN to that form, so the
+        # check is declared in PostgreSQL's equivalent canonical form (same predicate).
+        check_constraints:
+          - "status = ANY (ARRAY['N', 'S', 'C'])"
+        indexes:
+          - { columns: [customer_id], unique: false, method: btree }
+        expect_exact_indexes: true
+        columns:
+          - { name: order_id,    type: BIGINT,    nullable: false, default: null, source_name: order_id,    source_type: INT64 }
+          - { name: customer_id, type: BIGINT,    nullable: false, default: null, source_name: customer_id, source_type: INT64 }
+          - { name: status,      type: CHAR,      nullable: false, default: "'N'", source_name: status,     source_type: STRING }
+          - { name: ordered_at,  type: TIMESTAMP, nullable: false, default: null, source_name: ordered_at,  source_type: TIMESTAMP }
+          - { name: shipped_at,  type: TIMESTAMP, nullable: true,  default: null, source_name: shipped_at,  source_type: TIMESTAMP }
+          - { name: notes,       type: TEXT,      nullable: true,  default: null, source_name: notes,       source_type: STRING }
+      - table: order_items
+        source_table: order_items
+        expect_object_type: TABLE
+        primary_key: [order_id, line_no]
+        foreign_keys:
+          - columns: [order_id]
+            references: { table: orders, columns: [order_id] }
+            on_delete: NO ACTION
+            on_update: NO ACTION
+        expect_exact_foreign_keys: true
+        indexes: []
+        expect_exact_indexes: true
+        columns:
+          - { name: order_id,   type: BIGINT,   nullable: false, default: null, source_name: order_id,   source_type: INT64 }
+          - { name: line_no,    type: SMALLINT, nullable: false, default: null, source_name: line_no,    source_type: INT64 }
+          - { name: sku,        type: VARCHAR,  nullable: false, default: null, source_name: sku,        source_type: STRING }
+          - { name: quantity,   type: INTEGER,  nullable: false, default: null, source_name: quantity,   source_type: INT64 }
+          - { name: unit_price, type: NUMERIC,  scale: 4, nullable: false, default: null, source_name: unit_price, source_type: NUMERIC }
+      # V001 tables — declared exactly as V001 creates them (must be unaffected by V002).
+      - table: regions
+        expect_object_type: TABLE
+        primary_key: [region_id]
+        expect_no_foreign_keys: true
+        expect_exact_indexes: true
+        indexes: []
+        columns:
+          - { name: region_id,   type: SMALLINT, nullable: false, default: null }
+          - { name: region_name, type: VARCHAR,  nullable: false, default: null }
+      - table: customers
+        expect_object_type: TABLE
+        primary_key: [customer_id]
+        foreign_keys:
+          - columns: [region_id]
+            references: { table: regions, columns: [region_id] }
+            on_delete: NO ACTION
+            on_update: NO ACTION
+        expect_exact_foreign_keys: true
+        indexes: []
+        expect_exact_indexes: true
+        columns:
+          - { name: customer_id,  type: BIGINT,    nullable: false, default: null }
+          - { name: region_id,    type: SMALLINT,  nullable: false, default: null }
+          - { name: full_name,    type: VARCHAR,   nullable: false, default: null }
+          - { name: email,        type: VARCHAR,   nullable: true,  default: null }
+          - { name: credit_limit, type: NUMERIC,   scale: 2, nullable: false, default: "0" }
+          - { name: created_at,   type: TIMESTAMP, nullable: false, default: localtimestamp }
+
+  # ---------------------------------------------------------------------------------------
+  # AC2 exact column parity — zero tolerance. The Oracle side reads the live catalog and
+  # applies the locked Schema & Type Mapping rules (precision-driven integers, NUMBER(p,s) ->
+  # numeric(p,s), CHAR(n) -> character(n), VARCHAR2(n) -> character varying(n),
+  # DATE -> timestamp(0), TIMESTAMP(n) -> timestamp(n), CLOB -> text). The Postgres side reads
+  # information_schema + format_type, so ordinal position, full type text (length, precision,
+  # scale), nullability, default and the exact column SET (no extras) must all match.
+  # ---------------------------------------------------------------------------------------
+  - pattern: query_parity
+    id: ac2_column_parity
+    queries:
+      - id: ac2_orders_order_items_columns
+        source_sql: |
+          SELECT lower(c.table_name) AS tab,
+                 TO_CHAR(c.column_id) AS pos,
+                 lower(c.column_name) AS col,
+                 CASE
+                   WHEN c.data_type = 'NUMBER' AND c.data_scale = 0 AND c.data_precision <= 4  THEN 'smallint'
+                   WHEN c.data_type = 'NUMBER' AND c.data_scale = 0 AND c.data_precision <= 9  THEN 'integer'
+                   WHEN c.data_type = 'NUMBER' AND c.data_scale = 0 AND c.data_precision <= 18 THEN 'bigint'
+                   WHEN c.data_type = 'NUMBER' AND c.data_scale > 0
+                     THEN 'numeric(' || c.data_precision || ',' || c.data_scale || ')'
+                   WHEN c.data_type = 'CHAR'     THEN 'character(' || c.char_length || ')'
+                   WHEN c.data_type = 'VARCHAR2' THEN 'character varying(' || c.char_length || ')'
+                   WHEN c.data_type = 'DATE'     THEN 'timestamp(0) without time zone'
+                   WHEN REGEXP_LIKE(c.data_type, '^TIMESTAMP\([0-9]\)$')
+                     THEN 'timestamp(' || REGEXP_SUBSTR(c.data_type, '[0-9]') || ') without time zone'
+                   WHEN c.data_type = 'CLOB'     THEN 'text'
+                   ELSE 'UNMAPPED:' || c.data_type
+                 END AS pg_type,
+                 CASE c.nullable WHEN 'Y' THEN 'YES' ELSE 'NO' END AS is_nullable,
+                 COALESCE(REGEXP_REPLACE(c.data_default_vc, '^\s+|\s+$', ''), '(none)') AS dflt
+          FROM all_tab_columns c
+          WHERE c.owner = UPPER('${ORACLE_SCHEMA}')
+            AND c.table_name IN ('ORDERS', 'ORDER_ITEMS')
+        target_sql: |
+          SELECT c.table_name::text AS tab,
+                 c.ordinal_position::text AS pos,
+                 c.column_name::text AS col,
+                 format_type(a.atttypid, a.atttypmod) AS pg_type,
+                 c.is_nullable::text AS is_nullable,
+                 COALESCE(regexp_replace(c.column_default, '::[a-z ]+$', ''), '(none)') AS dflt
+          FROM information_schema.columns c
+          JOIN pg_namespace n ON n.nspname = c.table_schema
+          JOIN pg_class t ON t.relnamespace = n.oid AND t.relname = c.table_name
+          JOIN pg_attribute a ON a.attrelid = t.oid AND a.attname = c.column_name
+          WHERE c.table_schema = '${BUILD_DATASET}'
+            AND c.table_name IN ('orders', 'order_items')
+
+  # ---------------------------------------------------------------------------------------
+  # AC3 named constraints + index parity: every user-named Oracle PK / FK / CHECK on ORDERS
+  # and ORDER_ITEMS and every non-constraint index, by lower-cased NAME, kind, ordered columns
+  # and referenced table — against pg_constraint / pg_index. (Oracle's system-named NOT NULL
+  # checks are nullability, carried by the columns, so they are excluded.)
+  # ---------------------------------------------------------------------------------------
+  - pattern: query_parity
+    id: ac3_constraint_index_parity
+    queries:
+      - id: ac3_orders_order_items_constraints_indexes
+        source_sql: |
+          SELECT lower(c.table_name) AS tab,
+                 lower(c.constraint_name) AS name,
+                 CASE c.constraint_type WHEN 'P' THEN 'p' WHEN 'R' THEN 'f' WHEN 'C' THEN 'c'
+                                        WHEN 'U' THEN 'u' ELSE c.constraint_type END AS kind,
+                 (SELECT LISTAGG(lower(cc.column_name), ',')
+                           WITHIN GROUP (ORDER BY cc.position, cc.column_name)
+                    FROM all_cons_columns cc
+                   WHERE cc.owner = c.owner AND cc.constraint_name = c.constraint_name) AS cols,
+                 COALESCE((SELECT lower(r.table_name) FROM all_constraints r
+                            WHERE r.owner = c.r_owner AND r.constraint_name = c.r_constraint_name),
+                          '-') AS ref_table
+          FROM all_constraints c
+          WHERE c.owner = UPPER('${ORACLE_SCHEMA}')
+            AND c.table_name IN ('ORDERS', 'ORDER_ITEMS')
+            AND c.generated = 'USER NAME'
+          UNION ALL
+          SELECT lower(i.table_name), lower(i.index_name), 'i',
+                 (SELECT LISTAGG(lower(ic.column_name), ',') WITHIN GROUP (ORDER BY ic.column_position)
+                    FROM all_ind_columns ic
+                   WHERE ic.index_owner = i.owner AND ic.index_name = i.index_name),
+                 '-'
+          FROM all_indexes i
+          WHERE i.table_owner = UPPER('${ORACLE_SCHEMA}')
+            AND i.table_name IN ('ORDERS', 'ORDER_ITEMS')
+            AND NOT EXISTS (SELECT 1 FROM all_constraints k
+                             WHERE k.owner = i.owner AND k.index_name = i.index_name
+                               AND k.constraint_type IN ('P', 'U'))
+        target_sql: |
+          SELECT t.relname::text AS tab,
+                 con.conname::text AS name,
+                 con.contype::text AS kind,
+                 (SELECT string_agg(a.attname::text, ',' ORDER BY k.ord)
+                    FROM unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord)
+                    JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.attnum) AS cols,
+                 COALESCE(rt.relname::text, '-') AS ref_table
+          FROM pg_constraint con
+          JOIN pg_class t ON t.oid = con.conrelid
+          JOIN pg_namespace n ON n.oid = t.relnamespace
+          LEFT JOIN pg_class rt ON rt.oid = con.confrelid
+          WHERE n.nspname = '${BUILD_DATASET}'
+            AND t.relname IN ('orders', 'order_items')
+            AND con.contype IN ('p', 'f', 'c', 'u')
+          UNION ALL
+          SELECT t.relname::text, ic.relname::text, 'i',
+                 (SELECT string_agg(a.attname::text, ',' ORDER BY k.ord)
+                    FROM unnest(ix.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+                    JOIN pg_attribute a ON a.attrelid = ix.indrelid AND a.attnum = k.attnum),
+                 '-'
+          FROM pg_index ix
+          JOIN pg_class ic ON ic.oid = ix.indexrelid
+          JOIN pg_class t ON t.oid = ix.indrelid
+          JOIN pg_namespace n ON n.oid = t.relnamespace
+          WHERE n.nspname = '${BUILD_DATASET}'
+            AND t.relname IN ('orders', 'order_items')
+            AND NOT EXISTS (SELECT 1 FROM pg_constraint k
+                             WHERE k.conindid = ix.indexrelid AND k.contype IN ('p', 'u'))
